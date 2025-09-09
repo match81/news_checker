@@ -1,31 +1,37 @@
 # 必要なライブラリ（道具）をインポートする
 import requests
+from bs4 import BeautifulSoup  # BeautifulSoupを追加
 
 # 情報を取得したいWebサイトのURL
-# 今回は練習としてYahoo!ニュースのトップページを使います
 URL = "https://www.yahoo.co.jp/"
 
 print("Webサイトから情報を取得します...")
 
-# try...exceptは、エラーが起きてもプログラムが止まらないようにするおまじないです
 try:
     # requests.get()で、指定したURLにアクセスして情報を取得する
-    # サーバーからの返事がresponseという変数に入る
     response = requests.get(URL)
-    
-    # HTTPステータスコードが良いか（200 OKか）を確認する
-    # 200は「リクエスト成功」を意味する universal なコードです
-    response.raise_for_status()
+    response.raise_for_status() # エラーチェック
     
     print("情報の取得に成功しました！")
     
-    # 取得したHTMLの中身を、最初の500文字だけ表示してみる
-    # 全部表示すると長すぎるので、頭の部分だけ見て確認します
-    print("--- 取得したHTML（先頭部分） ---")
-    print(response.text[:500])
-    print("---------------------------------")
+    # BeautifulSoupを使って、取得したHTMLを解析（パース）する
+    # response.textでHTMLの文字列を取得し、"html.parser"で解析するよう指定
+    soup = BeautifulSoup(response.text, "html.parser")
+    
+    # soup.find_all()を使って、指定した要素をすべて見つけ出す
+    # 最初の引数に「タグ名」、次のclass_引数に「クラス名」を指定します
+    elements = soup.find_all("span", class_="fQMqQTGJTbIMxjQwZA2zk _1alzSpTqJzvSVUWqpx82d4") # 例：Yahooニュースの主要トピックス
+    
+    print("\n--- ニュース見出し一覧 ---")
+    # 見つかったすべての要素を一つずつ処理する（forループ）
+    for element in elements:
+        # .get_text()で、HTMLタグを取り除いたテキスト部分だけを取得する
+        title = element.get_text()
+        print(title)
+    print("--------------------------")
+
 
 except requests.exceptions.RequestException as e:
-    # アクセスに失敗した場合（インターネット接続がない、URLが間違っているなど）
+    # アクセスに失敗した場合
     print(f"エラー：情報の取得に失敗しました。")
     print(e)
